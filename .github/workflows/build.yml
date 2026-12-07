@@ -1,0 +1,66 @@
+name: Build RageX Multi-Tab
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout RageX Multi-Tab plugin
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Install pnpm
+        run: corepack enable && corepack prepare pnpm@9 --activate
+
+      - name: Clone Vencord build system
+        run: git clone --depth 1 https://github.com/Vendicated/Vencord.git /home/runner/vencord
+
+      - name: Copy plugin files into Vencord userplugins directory
+        run: |
+          mkdir -p /home/runner/vencord/src/userplugins/RageX-MultiTab
+          cp index.tsx native.ts shortcut.ts README.md /home/runner/vencord/src/userplugins/RageX-MultiTab/
+          cp native.test.ts shortcut.test.ts /home/runner/vencord/src/userplugins/RageX-MultiTab/
+
+      - name: Install Vencord dependencies
+        working-directory: /home/runner/vencord
+        run: pnpm install --frozen-lockfile
+
+      - name: Build standalone
+        working-directory: /home/runner/vencord
+        run: pnpm buildStandalone
+
+      - name: Create GitHub Release and upload dist
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: RageX Multi-Tab v${{ github.run_number }}
+          body: |
+            Auto-built from commit ${{ github.sha }}
+
+            Install: copy dist/ contents to your Vencord plugins directory, then run:
+            `VencordInstallerCli.exe --install`
+
+            Shortcut: `Ctrl+Shift+G` opens the separate window.
+          files: |
+            /home/runner/vencord/dist/*
+          draft: false
+          prerelease: false
+
+      - name: Upload dist as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ragex-multitab-dist
+          path: /home/runner/vencord/dist/
+          retention-days: 7
