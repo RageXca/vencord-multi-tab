@@ -24,8 +24,11 @@ jobs:
       - name: Install pnpm
         run: corepack enable && corepack prepare pnpm@9 --activate
 
-      - name: Clone Vencord build system
-        run: git clone --depth 1 https://github.com/Vendicated/Vencord.git /home/runner/vencord
+      - name: Clone Vencord build system (latest)
+        run: |
+          git clone --depth 1 https://github.com/Vendicated/Vencord.git /home/runner/vencord
+          git -C /home/runner/vencord fetch --depth 1 origin main
+          git -C /home/runner/vencord reset --hard origin/main
 
       - name: Copy plugin files into Vencord userplugins directory
         run: |
