@@ -22,7 +22,7 @@ jobs:
           cache: 'pnpm'
 
       - name: Install pnpm
-        run: corepack enable && corepack prepare pnpm@9 --activate
+        run: npm install -g pnpm@9
 
       - name: Clone Vencord build system (latest)
         run: |
@@ -38,7 +38,7 @@ jobs:
 
       - name: Install Vencord dependencies
         working-directory: /home/runner/vencord
-        run: pnpm install --frozen-lockfile
+        run: pnpm install
 
       - name: Build standalone
         working-directory: /home/runner/vencord
