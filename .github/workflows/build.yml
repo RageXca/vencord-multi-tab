@@ -22,7 +22,9 @@ jobs:
           cache: 'pnpm'
 
       - name: Install pnpm
-        run: npm install -g pnpm@9
+        run: |
+          npm install -g pnpm@9
+          echo "$(npm config get prefix)/bin" >> $GITHUB_PATH
 
       - name: Clone Vencord build system (latest)
         run: |
