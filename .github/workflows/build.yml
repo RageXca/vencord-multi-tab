@@ -45,6 +45,14 @@ jobs:
         working-directory: /home/runner/vencord
         run: pnpm buildStandalone
 
+      - name: Zip dist folder
+        working-directory: /home/runner/vencord
+        run: |
+          cd dist
+          zip -r ../ragex-multitab-dist.zip .
+          cd ..
+          ls -la ragex-multitab-dist.zip
+
       - name: Create GitHub Release and upload dist
         uses: softprops/action-gh-release@v2
         with:
@@ -53,11 +61,12 @@ jobs:
           body: |
             Auto-built from commit ${{ github.sha }}
 
-            Install: copy dist/ contents to your Vencord plugins directory, then run:
+            Install: download `ragex-multitab-dist.zip`, extract it, copy dist/ contents to your Vencord plugins directory, then run:
             `VencordInstallerCli.exe --install`
 
             Shortcut: `Ctrl+Shift+G` opens the separate window.
           files: |
+            /home/runner/vencord/ragex-multitab-dist.zip
             /home/runner/vencord/dist/*
           draft: false
           prerelease: false
